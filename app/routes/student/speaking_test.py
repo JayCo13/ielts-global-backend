@@ -31,7 +31,7 @@ from app.models.models import (
     SpeakingTts, SpeakingVocabulary, User, VIPPackage, VIPSubscription,
 )
 from app.routes.admin.auth import get_current_student
-from app.utils import speaking_audio, speaking_storage, speaking_stt
+from app.utils import live_access, speaking_audio, speaking_storage, speaking_stt
 from app.utils.datetime_utils import get_vietnam_time
 from app.utils.speaking_assemble import ASKED_KINDS, NoMaterial, build_plan
 from app.utils.speaking_gate import require_speaking_access, unlimited_for_testing
@@ -251,6 +251,8 @@ async def test_setup(current_student: User = Depends(get_current_student),
         "default_voice": default_voice(),
         "forecast_months": sorted(months),
         "forecast_locked": not vip,      # choosing an exam month is VIP-only (§8)
+        # Live Action (file "speaking" 29/11): VIP, or one trial on a single question.
+        **live_access.status(db, current_student),
     }
 
 

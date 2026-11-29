@@ -17,7 +17,7 @@ from app.database import get_db
 from app.models.models import SpeakingAttemptAnswer, User
 from app.routes.admin.auth import get_current_student
 from app.routes.student.speaking_test import MAX_RECORDING_BYTES, _own_attempt
-from app.utils import speaking_audio, speaking_live
+from app.utils import live_access, speaking_audio, speaking_live
 from app.utils.speaking_gate import require_speaking_access
 
 logger = logging.getLogger(__name__)
@@ -43,6 +43,9 @@ async def live_feedback(attempt_id: int,
     attempt = _own_attempt(db, attempt_id, current_student)
     if attempt.status != 'in_progress':
         raise HTTPException(status_code=409, detail="This test has already ended.")
+    # File "speaking" 29/11: VIP, or ONE free trial on a single forecast question
+    # (app/utils/live_access.py).
+    live_access.require_live(db, current_student, attempt)
     answer = db.query(SpeakingAttemptAnswer).filter(
         SpeakingAttemptAnswer.attempt_id == attempt_id,
         SpeakingAttemptAnswer.order_index == order_index).first()
@@ -118,6 +121,9 @@ async def live_feedback_stream(attempt_id: int,
     attempt = _own_attempt(db, attempt_id, current_student)
     if attempt.status != 'in_progress':
         raise HTTPException(status_code=409, detail="This test has already ended.")
+    # File "speaking" 29/11: VIP, or ONE free trial on a single forecast question
+    # (app/utils/live_access.py).
+    live_access.require_live(db, current_student, attempt)
     answer = db.query(SpeakingAttemptAnswer).filter(
         SpeakingAttemptAnswer.attempt_id == attempt_id,
         SpeakingAttemptAnswer.order_index == order_index).first()

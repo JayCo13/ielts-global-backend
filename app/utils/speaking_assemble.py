@@ -428,5 +428,8 @@ def build_topic_plan(db: Session, *, topic: SpeakingTopic, section: str,
         # Full Test has no single topic, so this field is what tells the two apart.
         'forecast_topic_id': topic.topic_id,
         'forecast_topic_title': topic.title,
+        # Drilling ONE question: free accounts get exactly one Live Action trial here; a
+        # whole topic is VIP-only (file "speaking" 29/11, app/utils/live_access.py).
+        'single_question_id': question_id,
         'steps': steps,
     }
