@@ -65,10 +65,17 @@ def require_live(db: Session, user: User, attempt: SpeakingAttempt) -> None:
         raise HTTPException(status_code=403, detail=TRIAL_USED_MSG)
     db.add(SpeakingDailyUsage(user_id=user.user_id, day=get_vietnam_time().date(),
                               feature=TRIAL_FEATURE, used=attempt.attempt_id))
+    uid, aid = user.user_id, attempt.attempt_id
     try:
         db.commit()
     except IntegrityError:
         # Hai câu gửi cùng lúc: chỉ một dòng được ghi — đọc lại xem có phải bài này không.
         db.rollback()
-        if trial_attempt_id(db, user.user_id) != attempt.attempt_id:
+        if trial_attempt_id(db, uid) != aid:
             raise HTTPException(status_code=403, detail=TRIAL_USED_MSG)
+    finally:
+        # commit/rollback làm hết hạn mọi đối tượng trong phiên; route đóng DB ngay sau đó
+        # rồi mới đọc current_student.user_id → DetachedInstanceError → 500 ("Failed to
+        # fetch" ở phòng thi, 30/11). Nạp lại ngay khi phiên còn mở.
+        db.refresh(user)
+        db.refresh(attempt)
