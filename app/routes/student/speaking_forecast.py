@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.models import (SpeakingAttempt, SpeakingAttemptAnswer, SpeakingQuestion,
-                               SpeakingTopic, User)
+                               SpeakingQuestionProgress, SpeakingTopic, User)
 from app.routes.admin.auth import get_current_student
 from app.utils import speaking_grade as G
 from app.utils.speaking_assemble import (NoMaterial, build_topic_plan, part3_questions,
@@ -267,6 +267,14 @@ async def forecast_topic(topic_id: int, section: str = 'part1',
     by_q, by_topic = _history(db, current_student.user_id)
     seen = by_topic.get(topic_id) or {}
 
+    # "Saved draft" button in the compose box: send the saved text with the list so
+    # opening the box needs no extra request.
+    saved = dict(db.query(SpeakingQuestionProgress.question_id,
+                          SpeakingQuestionProgress.sample_text).filter(
+        SpeakingQuestionProgress.user_id == current_student.user_id,
+        SpeakingQuestionProgress.question_id.in_([q.question_id for q in questions] or [0]),
+        SpeakingQuestionProgress.sample_text.isnot(None)).all())
+
     items = []
     for q in questions:
         h = by_q.get(q.question_id) or {}
@@ -278,6 +286,7 @@ async def forecast_topic(topic_id: int, section: str = 'part1',
             "times_practised": h.get('times', 0),
             "best_band": h.get('best_band'),
             "best_scores": h.get('best_scores'),
+            "saved_sample": saved.get(q.question_id) or None,
         })
 
     return {
