@@ -3,7 +3,8 @@
   1. Forecast Topics – Luyện TỪNG CÂU HỎI: tài khoản thường được dùng thử đúng MỘT lần trên
      toàn bộ tài khoản; dùng rồi thì khoá, chỉ VIP Speaking mới dùng tiếp.
   2. Forecast Topics – Luyện CẢ CHỦ ĐỀ: chỉ VIP, không có lượt thử.
-  3. Mock Test Practice (màn Thi thử): chỉ VIP, không có lượt thử.
+  3. Mock Test Practice (màn Thi thử): Part 1 dùng CHUNG lượt thử đó (feedback 03/12);
+     Part 2, Part 3, Full Test chỉ VIP.
 
 "VIP" ở đây = VIP Speaking (`speaking_test.is_vip`) — gói Listening & Reading không mở.
 
@@ -52,11 +53,20 @@ def is_single_question(attempt: SpeakingAttempt) -> bool:
     return bool(plan.get('single_question_id'))
 
 
+def trial_eligible(attempt: SpeakingAttempt) -> bool:
+    """Where a free account may spend its one trial: a single Forecast question, or a
+    Part 1 mock test (not a whole Forecast Part 1 topic — that stays VIP only)."""
+    plan = attempt.plan or {}
+    if plan.get('single_question_id'):
+        return True
+    return attempt.test_type == 'part1' and not plan.get('forecast_topic_id')
+
+
 def require_live(db: Session, user: User, attempt: SpeakingAttempt) -> None:
     """403 nếu tài khoản này không được Live Action trong bài thi này. Tự giữ lượt thử."""
     if _is_vip(db, user):
         return
-    if not is_single_question(attempt):
+    if not trial_eligible(attempt):
         raise HTTPException(status_code=403, detail=VIP_ONLY_MSG)
     used = trial_attempt_id(db, user.user_id)
     if used == attempt.attempt_id:
