@@ -37,7 +37,7 @@ ABANDON_DELAY_MIN = int(os.getenv("ABANDON_DELAY_MIN", "60"))
 ABANDON_WINDOW_HOURS = 48
 ABANDON_COOLDOWN_DAYS = int(os.getenv("ABANDON_COOLDOWN_DAYS", "30"))
 BATCH = 50
-SITE_URL = os.getenv("PUBLIC_APP_URL", "https://englishoncomputer.com").rstrip("/")
+SITE_URL = os.getenv("PUBLIC_APP_URL", "https://ieltscomputertest.com").rstrip("/")
 
 EMAIL_RE = re.compile(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
 PLACEHOLDER = {"noreply", "no-reply", "donotreply", "test", "testing", "example", "fake", "null", "none"}
@@ -60,7 +60,7 @@ WELCOME_SUBJECT = "🔥 GET READY TO HIT THE IELTS PREDICTIONS!"
 def welcome_html() -> str:
     return _wrap(f"""
 <p>Hi there,</p>
-<p>Welcome to <b>EnglishOnComputer!</b></p>
+<p>Welcome to <b>ieltscomputertest.com!</b></p>
 <p><b>DON'T JUST PRACTICE IELTS. PREPARE TO HIT THE ACTUAL EXAM! 🎯</b></p>
 <p>🔥 <b>RARE, AUTHENTIC IELTS QUESTIONS</b> – Access carefully selected questions from the IELTS question bank.</p>
 <p>🎯 <b>POWERFUL IELTS PREDICTIONS</b> – High-accuracy predictions covering ALL FOUR SKILLS: Listening, Reading, Writing and Speaking.</p>
@@ -69,7 +69,7 @@ def welcome_html() -> str:
 <p><b>STUDY THE RIGHT TOPICS. RECOGNIZE THE QUESTIONS. HIT YOUR TARGET BAND!</b></p>
 <p>Don't miss your chance to prepare smarter and maximize your chances of hitting the exam!</p>
 <p><b>Your IELTS success starts here.</b></p>
-<p><b>EnglishOnComputer Team</b><br><a href="{SITE_URL}" style="color:#0096b1">{SITE_URL}</a></p>
+<p><b>ieltscomputertest.com Team</b><br><a href="{SITE_URL}" style="color:#0096b1">{SITE_URL}</a></p>
 """)
 
 
@@ -90,7 +90,7 @@ def abandoned_html() -> str:
 <p style="margin:24px 0"><a href="{SITE_URL}/vip-packages" style="background:#eb7e37;color:#fff;text-decoration:none;
 padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">Upgrade to VIP</a></p>
 <p><b>Don't miss your opportunity!</b></p>
-<p>EnglishOnComputer Team</p>
+<p>ieltscomputertest.com Team</p>
 """)
 
 

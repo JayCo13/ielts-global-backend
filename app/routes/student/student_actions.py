@@ -216,7 +216,7 @@ def _verify_code_email_html(code: str) -> str:
     return (
         '<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2937">'
         '<h2 style="margin:0 0 16px;color:#07223d">Verify your email</h2>'
-        '<p style="margin:0 0 16px">Use this code to verify the email on your EnglishOnComputer account:</p>'
+        '<p style="margin:0 0 16px">Use this code to verify the email on your ieltscomputertest.com account:</p>'
         f'<div style="font-size:32px;font-weight:bold;letter-spacing:8px;text-align:center;'
         f'padding:16px;background:#f3f4f6;border-radius:8px;margin:0 0 16px">{code}</div>'
         '<p style="margin:0 0 8px">The code expires in 10 minutes. Do not share it with anyone.</p>'
@@ -269,7 +269,7 @@ async def send_email_verification_code(
         raise HTTPException(status_code=429, detail=str(e))
 
     try:
-        sent = send_email(email, "EnglishOnComputer - Your verification code", _verify_code_email_html(code))
+        sent = send_email(email, "ieltscomputertest.com - Your verification code", _verify_code_email_html(code))
     except Exception as e:
         logger.error(f"Failed to send verification code to {email}: {e}")
         sent = False

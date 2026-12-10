@@ -288,13 +288,13 @@ async def get_public_speaking_materials(part: str = None, db: Session = Depends(
 # ---------------------------------------------------------------------------
 
 SEO_SKILL_SECTION = {"listening": "listening", "reading": "reading", "writing": "essay"}
-SEO_APP_URL = os.getenv("PUBLIC_APP_URL", "https://englishoncomputer.com").rstrip("/")
+SEO_APP_URL = os.getenv("PUBLIC_APP_URL", "https://ieltscomputertest.com").rstrip("/")
 
 
 def _seo_base(request):
     """Public base URL for canonical/sitemap/internal links.
 
-    If PUBLIC_SEO_BASE_URL is set (e.g. "https://englishoncomputer.com"), use it
+    If PUBLIC_SEO_BASE_URL is set (e.g. "https://ieltscomputertest.com"), use it
     verbatim — needed when these pages are reverse-proxied onto the main domain
     (Netlify/Cloudflare) so the URLs point at the brand domain, not the internal
     Koyeb host. Otherwise derive from the request, honouring X-Forwarded-Proto so
@@ -360,7 +360,7 @@ def _seo_not_found():
     return (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"robots\" content=\"noindex\"><title>Not found</title></head>"
-        f"<body><h1>Test not found</h1><p><a href=\"{SEO_APP_URL}\">Back to englishoncomputer.com</a></p></body></html>"
+        f"<body><h1>Test not found</h1><p><a href=\"{SEO_APP_URL}\">Back to ieltscomputertest.com</a></p></body></html>"
     )
 
 
@@ -508,7 +508,7 @@ def _seo_hero(app_link, crumb_inner, badge_text, h1_html, lead_html, chips_html,
         '  <header class="hero">\n'
         '    <nav class="nav">'
         f'<a class="brand" href="{SEO_APP_URL}">'
-        f'<img src="{logo}" alt="EnglishOnComputer logo" width="62" height="62">'
+        f'<img src="{logo}" alt="ieltscomputertest.com logo" width="62" height="62">'
         '<span class="brand-tx">English<b>On</b>Computer</span></a>'
         f'<a class="nav-cta" href="{html_lib.escape(app_link)}">Practice now &rarr;</a>'
         '</nav>\n'
@@ -530,8 +530,8 @@ def _seo_footer():
     logo = f"{SEO_APP_URL}/img/logo-eoc-icon.png"
     return (
         '  <footer class="ft"><div class="ft-in">'
-        f'<img src="{logo}" alt="EnglishOnComputer" width="38" height="38">'
-        '<span>&copy; 2026 EnglishOnComputer &mdash; online English learning with practical lessons and AI-powered tools</span>'
+        f'<img src="{logo}" alt="ieltscomputertest.com" width="38" height="38">'
+        '<span>&copy; 2026 ieltscomputertest.com &mdash; online English learning with practical lessons and AI-powered tools</span>'
         '</div></footer>'
     )
 
@@ -591,11 +591,11 @@ async def seo_test_page(skill: str, exam_id: int, request: Request, slug: str = 
     base = _seo_base(request)
     canonical = f"{base}/public/t/{skill}/{exam_id}/{_seo_slugify(exam.title)}"
     part_titles = [t for _n, t in parts]
-    title_tag = f"{exam_title} — English {skill_label} Practice Test | EnglishOnComputer"
+    title_tag = f"{exam_title} — English {skill_label} Practice Test | ieltscomputertest.com"
     description = (
         f"{exam_title}: practice English {skill_label} on the computer. "
         f"Parts: {', '.join(part_titles)}. Free practice on a realistic computer-based "
-        f"interface at englishoncomputer.com."
+        f"interface at ieltscomputertest.com."
     )[:300]
 
     others = []
@@ -628,7 +628,7 @@ async def seo_test_page(skill: str, exam_id: int, request: Request, slug: str = 
         "isAccessibleForFree": is_free,
         "provider": {
             "@type": "EducationalOrganization",
-            "name": "EnglishOnComputer",
+            "name": "ieltscomputertest.com",
             "url": SEO_APP_URL,
         },
     }, ensure_ascii=False)
@@ -636,7 +636,7 @@ async def seo_test_page(skill: str, exam_id: int, request: Request, slug: str = 
     app_link = f"{SEO_APP_URL}/{skill}_list"
     vip_link = f"{SEO_APP_URL}/vip-packages"
     cta_html, modal_html = _seo_cta_block(
-        is_free, app_link, vip_link, "Start practicing on englishoncomputer.com")
+        is_free, app_link, vip_link, "Start practicing on ieltscomputertest.com")
     crumb_inner = (
         f'<a href="{SEO_APP_URL}">Home</a> / <a href="{app_link}">English {skill_label}</a>'
         f' / {html_lib.escape(exam_title)}'
@@ -661,7 +661,7 @@ async def seo_test_page(skill: str, exam_id: int, request: Request, slug: str = 
   <meta property="og:title" content="{html_lib.escape(title_tag)}">
   <meta property="og:description" content="{html_lib.escape(description)}">
   <meta property="og:url" content="{html_lib.escape(canonical)}">
-  <meta property="og:site_name" content="EnglishOnComputer">
+  <meta property="og:site_name" content="ieltscomputertest.com">
   <meta property="og:image" content="{SEO_APP_URL}/img/og-eoc.jpg">
   <script type="application/ld+json">{json_ld}</script>
   <style>{_SEO_CSS}</style>
@@ -709,12 +709,12 @@ async def seo_part_page(skill: str, section_id: int, request: Request, slug: str
     base = _seo_base(request)
     canonical = f"{base}/public/p/{skill}/{section_id}/{_seo_slugify(part_title)}"
     qtypes = [q for q in (sec.question_types or sec.question_type_tags or []) if isinstance(q, str)]
-    title_tag = f"{part_title} — English {skill_label} Practice | EnglishOnComputer"
+    title_tag = f"{part_title} — English {skill_label} Practice | ieltscomputertest.com"
     description = (
         f"Practice \"{part_title}\" — Part {sec.order_number} of {exam_title}, "
         f"English {skill_label} practice test. "
         + (f"Question types: {', '.join(qtypes)}. " if qtypes else "")
-        + "Free practice on a realistic computer-based interface at englishoncomputer.com."
+        + "Free practice on a realistic computer-based interface at ieltscomputertest.com."
     )[:300]
 
     # sibling parts of the same exam (internal links)
@@ -747,7 +747,7 @@ async def seo_part_page(skill: str, section_id: int, request: Request, slug: str
         "isAccessibleForFree": is_free,
         "provider": {
             "@type": "EducationalOrganization",
-            "name": "EnglishOnComputer",
+            "name": "ieltscomputertest.com",
             "url": SEO_APP_URL,
         },
     }, ensure_ascii=False)
@@ -755,7 +755,7 @@ async def seo_part_page(skill: str, section_id: int, request: Request, slug: str
     vip_link = f"{SEO_APP_URL}/vip-packages"
     exam_link = f"{base}/public/t/{skill}/{exam.exam_id}/{_seo_slugify(exam.title)}"
     cta_html, modal_html = _seo_cta_block(
-        is_free, app_link, vip_link, "Start practicing on englishoncomputer.com")
+        is_free, app_link, vip_link, "Start practicing on ieltscomputertest.com")
     crumb_inner = (
         f'<a href="{SEO_APP_URL}">Home</a> / <a href="{app_link}">English {skill_label}</a>'
         f' / <a href="{exam_link}">{html_lib.escape(exam_title)}</a> / Part {sec.order_number}'
@@ -782,7 +782,7 @@ async def seo_part_page(skill: str, section_id: int, request: Request, slug: str
   <meta property="og:title" content="{html_lib.escape(title_tag)}">
   <meta property="og:description" content="{html_lib.escape(description)}">
   <meta property="og:url" content="{html_lib.escape(canonical)}">
-  <meta property="og:site_name" content="EnglishOnComputer">
+  <meta property="og:site_name" content="ieltscomputertest.com">
   <meta property="og:image" content="{SEO_APP_URL}/img/og-eoc.jpg">
   <script type="application/ld+json">{json_ld}</script>
   <style>{_SEO_CSS}</style>

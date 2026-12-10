@@ -56,7 +56,7 @@ def with_unsubscribe_footer(body_html: str, email: str) -> str:
     footer = (
         '<div style="margin:24px auto 0;max-width:600px;padding:16px;text-align:center;'
         'font-family:Arial,sans-serif;font-size:12px;line-height:18px;color:#8a8f98;">'
-        'You are receiving this email because you have an account at EnglishOnComputer.<br>'
+        'You are receiving this email because you have an account at ieltscomputertest.com.<br>'
         f'<a href="{unsubscribe_url(email)}" style="color:#8a8f98;text-decoration:underline;">'
         'Unsubscribe</a> from marketing emails.</div>'
     )

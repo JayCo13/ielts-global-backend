@@ -36,12 +36,12 @@ WEBHOOK_TOLERANCE_SECONDS = 300
 def _page(title: str, body: str) -> HTMLResponse:
     return HTMLResponse(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>{title} | EnglishOnComputer</title></head>
+<title>{title} | ieltscomputertest.com</title></head>
 <body style="margin:0;background:#f5f7fa;font-family:Arial,sans-serif;color:#07223d;">
 <div style="max-width:440px;margin:64px auto;padding:32px 24px;background:#fff;border-radius:12px;
 box-shadow:0 2px 12px rgba(7,34,61,.08);text-align:center;">
 <h1 style="font-size:20px;margin:0 0 12px;">{title}</h1>{body}
-<p style="margin:24px 0 0;font-size:13px;"><a href="https://englishoncomputer.com" style="color:#07223d;">EnglishOnComputer</a></p>
+<p style="margin:24px 0 0;font-size:13px;"><a href="https://ieltscomputertest.com" style="color:#07223d;">ieltscomputertest.com</a></p>
 </div></body></html>""")
 
 
@@ -63,7 +63,7 @@ def unsubscribe(e: str = "", t: str = "", db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Invalid unsubscribe link")
     suppress(db, e, "unsubscribe")
     return _page("You are unsubscribed", '<p style="font-size:14px;color:#555;">'
-                 'You will no longer receive marketing emails from EnglishOnComputer.</p>')
+                 'You will no longer receive marketing emails from ieltscomputertest.com.</p>')
 
 
 def _verify_svix(secret: str, msg_id: str, timestamp: str, signatures: str, body: bytes) -> bool:

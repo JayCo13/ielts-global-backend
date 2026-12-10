@@ -31,7 +31,7 @@ from app.utils.affiliate_discount import (
 
 router = APIRouter()
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "https://englishoncomputer.com").rstrip("/")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "https://ieltscomputertest.com").rstrip("/")
 
 
 def _notify_admin_withdrawal(username: str, email: str, amount: int, bank: str, account_number: str, account_holder: str, has_qr: bool):

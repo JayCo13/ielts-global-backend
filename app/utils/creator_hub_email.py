@@ -13,7 +13,7 @@ from app.utils.creator_hub import PLATFORMS
 
 logger = logging.getLogger(__name__)
 
-SITE_NAME = os.getenv("SITE_NAME", "EnglishOnComputer")
+SITE_NAME = os.getenv("SITE_NAME", "ieltscomputertest.com")
 
 
 def _enabled() -> bool:
@@ -21,7 +21,7 @@ def _enabled() -> bool:
 
 
 def _hub_url() -> str:
-    base = os.getenv("FRONTEND_URL", "https://englishoncomputer.com").rstrip("/")
+    base = os.getenv("FRONTEND_URL", "https://ieltscomputertest.com").rstrip("/")
     return f"{base}/profile?tab=creator-hub"
 
 

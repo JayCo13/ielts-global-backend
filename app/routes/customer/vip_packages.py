@@ -217,7 +217,7 @@ async def create_checkout(
     
     # Create Lemon Squeezy checkout
     try:
-        frontend_url = os.getenv("FRONTEND_URL", "https://englishoncomputer.com")
+        frontend_url = os.getenv("FRONTEND_URL", "https://ieltscomputertest.com")
         result = ls_create_checkout(
             variant_id=variant_id,
             custom_data={
@@ -377,8 +377,8 @@ async def purchase_package(
 
     # Create PayOS payment link
     try:
-        return_url = os.getenv("PAYOS_RETURN_URL", "https://englishoncomputer.com/payment-processing")
-        cancel_url = os.getenv("PAYOS_CANCEL_URL", "https://englishoncomputer.com/payment-cancel")
+        return_url = os.getenv("PAYOS_RETURN_URL", "https://ieltscomputertest.com/payment-processing")
+        cancel_url = os.getenv("PAYOS_CANCEL_URL", "https://ieltscomputertest.com/payment-cancel")
 
         # PayOS description max 25 chars - strip "(...)" suffix
         clean_name = package.name.split("(")[0].strip()
@@ -557,10 +557,10 @@ async def create_ninepay_checkout(
     db.refresh(transaction)
 
     try:
-        frontend_url = os.getenv("FRONTEND_URL", "https://englishoncomputer.com").rstrip("/")
+        frontend_url = os.getenv("FRONTEND_URL", "https://ieltscomputertest.com").rstrip("/")
         return_url = os.getenv("NINEPAY_RETURN_URL", f"{frontend_url}/payment-processing")
         return_url = f"{return_url}?provider=9pay&invoice={invoice_no}"
-        description = f"EnglishOnComputer VIP - {package.name}"[:255]
+        description = f"ieltscomputertest.com VIP - {package.name}"[:255]
 
         checkout_url = ninepay_service.create_payment_url(
             invoice_no=invoice_no,

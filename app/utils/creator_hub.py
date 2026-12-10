@@ -1,7 +1,7 @@
 """Creator Hub helpers (2026-11).
 
 Creator Hub = Creator Program + Affiliate Program, behind ONE access flag
-(CreatorProfile.hub_access). Rules from the spec "Creator Program – EnglishOnComputer":
+(CreatorProfile.hub_access). Rules from the spec "Creator Program – ieltscomputertest.com":
 
   * Every account starts with access Disabled. Approving a Creator Application, or an
     admin "direct grant", enables it. Disabling hides the Hub but never deletes data,

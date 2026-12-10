@@ -79,7 +79,7 @@ if not SECRET_KEY:
     SECRET_KEY = secrets.token_urlsafe(64)
     print("⚠️  SECRET_KEY env var not set — using a temporary random key. "
           "Set SECRET_KEY in the environment for stable, secure sessions.")
-SITE_NAME = os.getenv("SITE_NAME", "EnglishOnComputer")
+SITE_NAME = os.getenv("SITE_NAME", "ieltscomputertest.com")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 90
 
