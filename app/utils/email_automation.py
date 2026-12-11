@@ -13,6 +13,13 @@ Env:
   WELCOME_DELAY_MIN          3   minutes after signup
   ABANDON_DELAY_MIN          60  minutes after opening the payment page
   ABANDON_COOLDOWN_DAYS      30  at most one reminder per user in this window
+  WELCOME_EMAIL_ENABLED      0 (default) / 1
+  ABANDON_EMAIL_ENABLED      0 (default) / 1
+
+2026-12-11 (privacy policy under Law 91/2025/QH15 + Decree 356/2025/ND-CP): both emails are
+promotional, and the new privacy policy (section 2.4) promises that the user's email is not
+used for advertising. Both jobs are therefore OFF by default — each needs its own env flag
+set to 1 to run again, even when EMAIL_AUTOMATION_ENABLED is on. The code is kept as is.
 """
 import logging
 import os
@@ -36,6 +43,9 @@ WELCOME_WINDOW_HOURS = 6          # never mail old accounts (e.g. right after th
 ABANDON_DELAY_MIN = int(os.getenv("ABANDON_DELAY_MIN", "60"))
 ABANDON_WINDOW_HOURS = 48
 ABANDON_COOLDOWN_DAYS = int(os.getenv("ABANDON_COOLDOWN_DAYS", "30"))
+_ON = ("1", "true", "True", "yes")
+WELCOME_EMAIL_ENABLED = os.getenv("WELCOME_EMAIL_ENABLED", "0") in _ON
+ABANDON_EMAIL_ENABLED = os.getenv("ABANDON_EMAIL_ENABLED", "0") in _ON
 BATCH = 50
 SITE_URL = os.getenv("PUBLIC_APP_URL", "https://ieltscomputertest.com").rstrip("/")
 
@@ -207,7 +217,8 @@ def run_once() -> dict:
     from app.database import SessionLocal
     db = SessionLocal()
     try:
-        return {"welcome": send_welcome_emails(db), "abandoned": send_abandoned_checkout_emails(db)}
+        return {"welcome": send_welcome_emails(db) if WELCOME_EMAIL_ENABLED else 0,
+                "abandoned": send_abandoned_checkout_emails(db) if ABANDON_EMAIL_ENABLED else 0}
     except Exception as e:
         db.rollback()
         logger.warning(f"email automation pass failed: {e}")
@@ -220,6 +231,10 @@ async def automation_loop():
     import asyncio
     if not ENABLED:
         logger.info("Email automation disabled (EMAIL_AUTOMATION_ENABLED=0)")
+        return
+    if not (WELCOME_EMAIL_ENABLED or ABANDON_EMAIL_ENABLED):
+        logger.info("Email automation: welcome + abandoned-checkout emails are off "
+                    "(WELCOME_EMAIL_ENABLED / ABANDON_EMAIL_ENABLED not set)")
         return
     await asyncio.sleep(30)                 # let startup finish first
     while True:

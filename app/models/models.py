@@ -1670,3 +1670,20 @@ class MarketingEmailLog(Base):
     email = Column(String(255), nullable=True)
     status = Column(String(20), nullable=False, default='sending')   # sending / sent / failed / skipped
     created_at = Column(DateTime, default=lambda: get_vietnam_time().replace(tzinfo=None), index=True)
+
+
+class UserConsent(Base):
+    """Proof of consent to the Terms of Use + Personal Data Protection Policy (2026-12-11,
+    Law 91/2025/QH15 / Decree 356/2025/ND-CP). One row each time a user ticks the consent
+    box: on the register form (method 'register') or in the pop-up before Google sign-in
+    (method 'google'). Rows are only added, never edited, so the history stays intact."""
+    __tablename__ = 'user_consents'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey('users.user_id', ondelete='CASCADE'), nullable=False, index=True)
+    policy_version = Column(String(20), nullable=False)   # e.g. 2026-12-11
+    method = Column(String(20), nullable=False)           # register / google / update
+    age_confirmed = Column(Boolean, nullable=False, default=False)   # "16+ or parental consent"
+    ip_address = Column(String(64), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    consented_at = Column(DateTime, default=lambda: get_vietnam_time().replace(tzinfo=None), index=True)
