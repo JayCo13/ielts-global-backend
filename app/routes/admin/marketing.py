@@ -26,7 +26,7 @@ def check_is_admin(current_user: User):
 
 def process_marketing_emails(subject: str, html_content: str, db: Session):
     try:
-        users = db.query(User).filter(User.email.isnot(None)).all()
+        users = db.query(User).filter(User.email.isnot(None), User.marketing_opt_in == True).all()
         success_count = 0
         fail_count = 0
         
@@ -59,7 +59,8 @@ async def send_marketing_email(
     
     # We pass the db session. Note: in background tasks, passing the same session might cause issues if the request session closes.
     # We should get a new session for the background task or fetch emails first.
-    users = db.query(User.email).filter(User.email.isnot(None)).all()
+    # Promotional email only to users who opted in (Law 91/2025).
+    users = db.query(User.email).filter(User.email.isnot(None), User.marketing_opt_in == True).all()
     target_emails = [u.email for u in users if u.email and is_valid_email(u.email)]
     
     if not target_emails:

@@ -19,7 +19,8 @@ from urllib.parse import quote
 
 from sqlalchemy.exc import IntegrityError
 
-from app.models.models import EmailSuppression
+from app.models.models import EmailSuppression, User
+from app.utils.datetime_utils import get_vietnam_time
 from app.routes.admin.auth import SECRET_KEY
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,7 @@ def with_unsubscribe_footer(body_html: str, email: str) -> str:
     footer = (
         '<div style="margin:24px auto 0;max-width:600px;padding:16px;text-align:center;'
         'font-family:Arial,sans-serif;font-size:12px;line-height:18px;color:#8a8f98;">'
-        'You are receiving this email because you have an account at ieltscomputertest.com.<br>'
+        'You are receiving this email because you agreed to receive news and offers from ieltscomputertest.com.<br>'
         f'<a href="{unsubscribe_url(email)}" style="color:#8a8f98;text-decoration:underline;">'
         'Unsubscribe</a> from marketing emails.</div>'
     )
@@ -81,3 +82,28 @@ def suppress(db, email: str, reason: str) -> None:
         logger.info(f"Suppressed {email} from marketing ({reason})")
     except IntegrityError:
         db.rollback()  # added concurrently
+
+
+def set_marketing_opt_in(db, user, opt_in: bool) -> None:
+    """Turn a user's promotional-email consent on or off (caller commits).
+
+    Turning it on also lifts an earlier self-unsubscribe, so the user's new choice wins;
+    hard bounces and spam complaints stay suppressed.
+    """
+    user.marketing_opt_in = bool(opt_in)
+    user.marketing_opt_in_at = get_vietnam_time().replace(tzinfo=None) if opt_in else None
+    if opt_in and user.email:
+        db.query(EmailSuppression).filter(
+            EmailSuppression.email == _norm(user.email),
+            EmailSuppression.reason == "unsubscribe",
+        ).delete(synchronize_session=False)
+
+
+def opt_out_by_email(db, email: str) -> None:
+    """Unsubscribe link: also clear the consent flag on the matching account."""
+    email = _norm(email)
+    if not email:
+        return
+    for user in db.query(User).filter(User.email == email, User.marketing_opt_in == True).all():
+        set_marketing_opt_in(db, user, False)
+    db.commit()

@@ -1,7 +1,8 @@
 """Pre-send filtering of broadcast recipients, so marketing sends are not wasted on
 junk sign-ups (registration accepts any address; verification is optional).
 
-Always removed: bad format, disposable providers, placeholder local parts
+Always removed: users who have not opted in to promotional email (users.marketing_opt_in,
+Law 91/2025 — ticked at sign-up or in the profile), bad format, disposable providers, placeholder local parts
 (noreply@, test@ …), duplicates of the same inbox (Gmail ignores dots and +tags),
 domains with no mail server, and the suppression list (unsubscribed, hard bounced,
 marked as spam — see utils/email_suppression.py).
@@ -75,7 +76,7 @@ def build_recipients(db, target_filter: str = "non_vip", only_trusted: bool = Tr
     """Return (emails, stats) for a broadcast. stats counts what each filter removed."""
     query = db.query(
         User.user_id, User.email, User.email_verified, User.google_id, User.last_active,
-        User.created_at
+        User.created_at, User.marketing_opt_in
     ).filter(User.is_active == True, User.email.isnot(None), User.email != '')
     if target_filter == 'non_vip':
         query = query.filter(User.is_vip == False)
@@ -91,15 +92,18 @@ def build_recipients(db, target_filter: str = "non_vip", only_trusted: bool = Tr
     active_since = get_vietnam_time().replace(tzinfo=None) - timedelta(days=ACTIVE_WITHIN_DAYS)
 
     def engagement(row):
-        user_id, _, verified, google_id, last_active, _ = row
+        user_id, _, verified, google_id, last_active, _, _ = row
         tier = 0 if (verified or google_id or user_id in buyer_ids) else 1 if user_id in taker_ids else 2
         return (tier, -(last_active.timestamp() if last_active else 0), user_id)
     rows.sort(key=engagement)
 
-    stats = {"total": len(rows), "bad_format": 0, "disposable": 0, "placeholder": 0,
+    stats = {"total": len(rows), "no_consent": 0, "bad_format": 0, "disposable": 0, "placeholder": 0,
              "suppressed": 0, "duplicate": 0, "no_mail_server": 0, "untrusted": 0}
     emails, seen = [], set()
-    for user_id, raw_email, verified, google_id, last_active, created_at in rows:
+    for user_id, raw_email, verified, google_id, last_active, created_at, opted_in in rows:
+        if not opted_in:
+            stats["no_consent"] += 1
+            continue
         email = raw_email.strip().lower()
         if not EMAIL_REGEX.match(email):
             stats["bad_format"] += 1

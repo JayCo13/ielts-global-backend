@@ -26,6 +26,12 @@ class User(Base):
     exam_results = relationship("ExamResult", back_populates="user")
     user_sessions = relationship("UserSession", back_populates="user")
     email_verified = Column(Boolean, default=False)  # verified via OTP after signup
+    # Opt-in to promotional email (Law 91/2025/QH15, 2026-12-16): ticked by the user at
+    # sign-up / Google pop-up / profile, never pre-ticked; off for everyone else. Broadcasts
+    # only go to users with this on (utils/recipient_filter.py). Each change is also logged
+    # in user_consents (method marketing_on / marketing_off).
+    marketing_opt_in = Column(Boolean, default=False, nullable=False, server_default='0')
+    marketing_opt_in_at = Column(DateTime, nullable=True)
     course_days = Column(Integer, nullable=True)  # per-student course window length; null = default 90
     # Dictation ("Chép chính tả") was students-only, which locked out centre members —
     # they are created with role='customer'. Admin can grant it per account instead.

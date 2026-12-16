@@ -25,7 +25,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.utils.email_suppression import check_unsubscribe_token, suppress
+from app.utils.email_suppression import check_unsubscribe_token, suppress, opt_out_by_email
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -62,6 +62,7 @@ def unsubscribe(e: str = "", t: str = "", db: Session = Depends(get_db)):
     if not check_unsubscribe_token(e, t):
         raise HTTPException(status_code=400, detail="Invalid unsubscribe link")
     suppress(db, e, "unsubscribe")
+    opt_out_by_email(db, e)  # also turn off the consent shown in the profile
     return _page("You are unsubscribed", '<p style="font-size:14px;color:#555;">'
                  'You will no longer receive marketing emails from ieltscomputertest.com.</p>')
 
