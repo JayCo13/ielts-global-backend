@@ -9,6 +9,7 @@ from sqlalchemy.orm import joinedload
 from sqlalchemy import func, case, select
 from pydantic import BaseModel
 from app.utils.datetime_utils import get_vietnam_time
+from app.utils.vip_access import VALID_PACKAGE_TYPES
 from app.utils.currency import vnd_to_usd, USD_VND_RATE
 
 router = APIRouter()
@@ -50,10 +51,10 @@ async def create_vip_package(
     db: Session = Depends(get_db)
 ):
     # Validate package type
-    if package_type not in ['all_skills', 'single_skill']:
+    if package_type not in VALID_PACKAGE_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Package type must be 'all_skills' or 'single_skill'"
+            detail="Package type must be 'all_skills', 'single_skill' or 'full_skills'"
         )
     
     # Validate skill type for single skill packages
@@ -121,10 +122,10 @@ async def update_package(
     
     # Validate package type if provided
     if package_type is not None:
-        if package_type not in ['all_skills', 'single_skill']:
+        if package_type not in VALID_PACKAGE_TYPES:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Package type must be 'all_skills' or 'single_skill'"
+                detail="Package type must be 'all_skills', 'single_skill' or 'full_skills'"
             )
         package.package_type = package_type
         

@@ -20,7 +20,7 @@ from app.models.models import (
 )
 from app.utils.lemonsqueezy_service import verify_webhook_signature
 from app.utils.datetime_utils import get_vietnam_time
-from app.utils.vip_access import package_covers
+from app.utils.vip_access import stacking_cover
 from app.utils.currency import vnd_to_usd
 from datetime import timedelta
 import json
@@ -194,20 +194,12 @@ def _activate_one_time_order(custom_data: dict, ls_order_id: str, attrs: dict, a
         )
 
     now = get_vietnam_time().replace(tzinfo=None)
-    if package.package_type == "single_skill":
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == user_id,
-            VIPSubscription.end_date > now,
-            VIPSubscription.payment_status == "completed",
-            package_covers(package.skill_type)
-        ).order_by(VIPSubscription.end_date.desc()).first()
-    else:
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == user_id,
-            VIPSubscription.end_date > now,
-            VIPSubscription.payment_status == "completed",
-            VIPPackage.package_type == "all_skills"
-        ).order_by(VIPSubscription.end_date.desc()).first()
+    active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
+        VIPSubscription.user_id == user_id,
+        VIPSubscription.end_date > now,
+        VIPSubscription.payment_status == "completed",
+        stacking_cover(package)  # rule in app/utils/vip_access.py
+    ).order_by(VIPSubscription.end_date.desc()).first()
 
     start_date = active_subscription.end_date if active_subscription else now
     end_date = start_date + timedelta(days=package.duration_months * 30)
@@ -292,21 +284,12 @@ async def _handle_subscription_created(event: dict, event_data: dict, attrs: dic
         return
 
     # Subscription stacking logic
-    if package.package_type == "single_skill":
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == user_id,
-            VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
-            VIPSubscription.payment_status == "completed",
-            ((VIPPackage.package_type == "single_skill") & (VIPPackage.skill_type == package.skill_type)) |
-            (VIPPackage.package_type == "all_skills")
-        ).order_by(VIPSubscription.end_date.desc()).first()
-    else:
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == user_id,
-            VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
-            VIPSubscription.payment_status == "completed",
-            VIPPackage.package_type == "all_skills"
-        ).order_by(VIPSubscription.end_date.desc()).first()
+    active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
+        VIPSubscription.user_id == user_id,
+        VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
+        VIPSubscription.payment_status == "completed",
+        stacking_cover(package)  # rule in app/utils/vip_access.py
+    ).order_by(VIPSubscription.end_date.desc()).first()
 
     if active_subscription:
         start_date = active_subscription.end_date

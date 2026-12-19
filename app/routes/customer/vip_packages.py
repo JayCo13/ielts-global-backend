@@ -9,7 +9,7 @@ from pydantic import BaseModel
 import os
 from app.utils.datetime_utils import get_vietnam_time
 from app.utils.currency import vnd_to_usd, USD_VND_RATE
-from app.utils.vip_access import ALL_SKILLS_COVERS, package_covers
+from app.utils.vip_access import package_skills, stacking_cover
 from app.utils.affiliate_discount import discount_for_checkout, apply_pct, DiscountCodeError
 import logging
 logger = logging.getLogger(__name__)
@@ -76,6 +76,7 @@ async def get_subscription_status(
             "reading": False,
             "writing": False,
             "listening": False,
+            "speaking": False,
             "all_skills": False
         }
         
@@ -89,10 +90,8 @@ async def get_subscription_status(
             # (see app/utils/vip_access.py).
             if package.package_type == "all_skills":
                 skill_access["all_skills"] = True
-                for _skill in ALL_SKILLS_COVERS:
-                    skill_access[_skill] = True
-            elif package.package_type == "single_skill" and package.skill_type:
-                skill_access[package.skill_type] = True
+            for _skill in package_skills(package.package_type, package.skill_type):
+                skill_access[_skill] = True
             
             subscriptions_list.append({
                 "subscription_id": sub.subscription_id,
@@ -128,6 +127,7 @@ async def get_subscription_status(
             "has_reading_access": skill_access["reading"],
             "has_writing_access": skill_access["writing"],
             "has_listening_access": skill_access["listening"],
+            "has_speaking_access": skill_access["speaking"],
             "has_all_skills_access": skill_access["all_skills"]
         }
     
@@ -139,11 +139,13 @@ async def get_subscription_status(
             "reading": False,
             "writing": False,
             "listening": False,
+            "speaking": False,
             "all_skills": False
         },
         "has_reading_access": False,
         "has_writing_access": False,
         "has_listening_access": False,
+        "has_speaking_access": False,
         "has_all_skills_access": False
     }
 
@@ -322,20 +324,12 @@ async def purchase_package(
     # ALREADY covers the same skill ends. package_covers() keeps that honest: an
     # all_skills (Listening + Reading) subscription must not delay a Writing or
     # Speaking purchase.
-    if package.package_type == "single_skill":
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == current_user.user_id,
-            VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
-            VIPSubscription.payment_status == "completed",
-            package_covers(package.skill_type)
-        ).order_by(VIPSubscription.end_date.desc()).first()
-    else:
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == current_user.user_id,
-            VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
-            VIPSubscription.payment_status == "completed",
-            VIPPackage.package_type == "all_skills"
-        ).order_by(VIPSubscription.end_date.desc()).first()
+    active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
+        VIPSubscription.user_id == current_user.user_id,
+        VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
+        VIPSubscription.payment_status == "completed",
+        stacking_cover(package)  # rule in app/utils/vip_access.py
+    ).order_by(VIPSubscription.end_date.desc()).first()
 
     if active_subscription:
         start_date = active_subscription.end_date
@@ -503,20 +497,12 @@ async def create_ninepay_checkout(
         db.commit()
 
     # Subscription stacking, same rule as the PayOS purchase above
-    if package.package_type == "single_skill":
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == current_user.user_id,
-            VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
-            VIPSubscription.payment_status == "completed",
-            package_covers(package.skill_type)
-        ).order_by(VIPSubscription.end_date.desc()).first()
-    else:
-        active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
-            VIPSubscription.user_id == current_user.user_id,
-            VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
-            VIPSubscription.payment_status == "completed",
-            VIPPackage.package_type == "all_skills"
-        ).order_by(VIPSubscription.end_date.desc()).first()
+    active_subscription = db.query(VIPSubscription).join(VIPPackage).filter(
+        VIPSubscription.user_id == current_user.user_id,
+        VIPSubscription.end_date > get_vietnam_time().replace(tzinfo=None),
+        VIPSubscription.payment_status == "completed",
+        stacking_cover(package)  # rule in app/utils/vip_access.py
+    ).order_by(VIPSubscription.end_date.desc()).first()
 
     if active_subscription:
         start_date = active_subscription.end_date
